@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MongoDB Aggregation Mastery Suite</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Navigation Header -->
+    <header class="navbar">
+      <div class="brand">
+        <span class="brand-icon">🍃</span>
+        <div>
+          <h1>MongoDB Aggregation Suite</h1>
+          <p class="subtitle">Interactive Practice Environment & Pipeline Debugger</p>
+        </div>
+      </div>
+      <div class="nav-controls">
+        <div class="db-status-badge" id="dbStatus">
+          <span class="dot pulse"></span> Connected (In-Memory)
+        </div>
+        <button class="btn btn-secondary btn-sm" id="btnResetDb" title="Reset sample collections to initial state">
+          🔄 Reset Seed Data
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Navigation Tabs -->
+    <nav class="tab-bar">
+      <button class="tab-btn active" data-tab="playground">🛠️ Aggregation Playground</button>
+      <button class="tab-btn" data-tab="challenges">🏆 Challenge Center <span class="badge" id="challengeCount">10</span></button>
+      <button class="tab-btn" data-tab="explorer">📊 Dataset Explorer</button>
+      <button class="tab-btn" data-tab="cheatsheet">📚 Pipeline Cheat Sheet</button>
+    </nav>
+
+    <main class="content-area">
+      <!-- TAB 1: AGGREGATION PLAYGROUND -->
+      <section id="playground" class="tab-content active">
+        <div class="playground-grid">
+          <!-- Left Column: Controls & Pipeline Editor -->
+          <div class="card editor-card">
+            <div class="card-header">
+              <div class="selector-group">
+                <label for="collectionSelect">Select Collection:</label>
+                <select id="collectionSelect" class="form-select">
+                  <option value="orders">orders (E-Commerce)</option>
+                  <option value="products">products (E-Commerce)</option>
+                  <option value="users">users (E-Commerce)</option>
+                  <option value="employees">employees (Company)</option>
+                  <option value="departments">departments (Company)</option>
+                  <option value="posts">posts (Social)</option>
+                  <option value="comments">comments (Social)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Pipeline Stage Snippet Presets -->
+            <div class="stage-presets">
+              <span class="preset-label">Quick Snippets:</span>
+              <button class="preset-chip" data-snippet="match">$match</button>
+              <button class="preset-chip" data-snippet="group">$group</button>
+              <button class="preset-chip" data-snippet="project">$project</button>
+              <button class="preset-chip" data-snippet="unwind">$unwind</button>
+              <button class="preset-chip" data-snippet="lookup">$lookup</button>
+              <button class="preset-chip" data-snippet="addFields">$addFields</button>
+              <button class="preset-chip" data-snippet="sort">$sort</button>
+              <button class="preset-chip" data-snippet="facet">$facet</button>
+            </div>
+
+            <!-- Code Editor -->
+            <div class="editor-wrapper">
+              <textarea id="pipelineInput" class="code-textarea" spellcheck="false" placeholder="Enter JSON array of aggregation stages..."></textarea>
+            </div>
+
+            <!-- Editor Action Buttons -->
+            <div class="editor-actions">
+              <button id="btnRunPipeline" class="btn btn-primary">▶ Run Aggregation</button>
+              <button id="btnDebugPipeline" class="btn btn-warning">🔍 Inspect Stage-by-Stage</button>
+              <button id="btnFormatJson" class="btn btn-secondary">✨ Format JSON</button>
+              <button id="btnClearPipeline" class="btn btn-outline">🗑️ Clear</button>
+            </div>
+          </div>
+
+          <!-- Right Column: Results & Debug Visualizer -->
+          <div class="card result-card">
+            <div class="card-header flex-between">
+              <h3>Results Output</h3>
+              <div class="view-toggles">
+                <span id="execStats" class="exec-stats"></span>
+                <button class="toggle-btn active" data-view="json">JSON</button>
+                <button class="toggle-btn" data-view="table">Table</button>
+                <button class="toggle-btn" data-view="debug">Stage Breakdown</button>
+              </div>
+            </div>
+
+            <div class="result-body">
+              <!-- View 1: Pretty JSON -->
+              <pre id="jsonResult" class="json-display">Run a pipeline to view output...</pre>
+
+              <!-- View 2: Data Table -->
+              <div id="tableResult" class="table-container hidden"></div>
+
+              <!-- View 3: Stage Breakdown Debugger -->
+              <div id="debugResult" class="debug-container hidden">
+                <p class="placeholder-text">Click "Inspect Stage-by-Stage" to view how data transforms at each pipeline stage.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: CHALLENGE CENTER -->
+      <section id="challenges" class="tab-content">
+        <div class="challenges-layout">
+          <!-- Sidebar: List of Exercises -->
+          <div class="card challenge-list-card">
+            <div class="card-header">
+              <h3>Practice Challenges</h3>
+            </div>
+            <div id="challengeList" class="challenge-list">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+
+          <!-- Main Challenge Workspace -->
+          <div class="card challenge-workspace-card">
+            <div id="challengeWorkspace">
+              <p class="placeholder-text">Select a practice challenge from the left sidebar to start!</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: DATASET EXPLORER -->
+      <section id="explorer" class="tab-content">
+        <div class="card">
+          <div class="card-header flex-between">
+            <div class="selector-group">
+              <label for="explorerColSelect">Select Collection to Inspect:</label>
+              <select id="explorerColSelect" class="form-select">
+                <option value="orders">orders (E-Commerce)</option>
+                <option value="products">products (E-Commerce)</option>
+                <option value="users">users (E-Commerce)</option>
+                <option value="employees">employees (Company)</option>
+                <option value="departments">departments (Company)</option>
+                <option value="posts">posts (Social)</option>
+                <option value="comments">comments (Social)</option>
+              </select>
+            </div>
+            <span id="explorerDocCount" class="badge-count">0 Documents</span>
+          </div>
+          <div class="result-body">
+            <div id="explorerTableContainer" class="table-container"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: PIPELINE CHEAT SHEET -->
+      <section id="cheatsheet" class="tab-content">
+        <div class="cheatsheet-grid">
+          <!-- $match -->
+          <div class="card cheatsheet-card">
+            <div class="cheatsheet-header">
+              <span class="operator-tag">$match</span>
+              <h4>Filter Documents</h4>
+            </div>
+            <p>Filters documents to pass only those matching the specified condition(s) to the next stage.</p>
+            <pre class="code-preview">
+[
+  {
+    "$match": {
+      "status": "completed",
+      "totalAmount": { "$gte": 100 }
+    }
+  }
+]</pre>
+          </div>
+
+          <!-- $group -->
+          <div class="card cheatsheet-card">
+            <div class="cheatsheet-header">
+              <span class="operator-tag">$group</span>
+              <h4>Group & Aggregate</h4>
+            </div>
+            <p>Groups documents by a specified identifier expression and applies accumulator operators ($sum, $avg, $max, $push).</p>
+            <pre class="code-preview">
+[
+  {
+    "$group": {
+      "_id": "$category",
+      "totalRevenue": { "$sum": "$price" },
+      "avgPrice": { "$avg": "$price" },
+      "count": { "$sum": 1 }
+    }
+  }
+]</pre>
+          </div>
+
+          <!-- $project -->
+          <div class="card cheatsheet-card">
+            <div class="cheatsheet-header">
+              <span class="operator-tag">$project</span>
+              <h4>Reshape Documents</h4>
+            </div>
+            <p>Passes along specified fields, creates new computed fields, or excludes unwanted fields.</p>
+            <pre class="code-preview">
+[
+  {
+    "$project": {
+      "_id": 0,
+      "productName": "$name",
+      "discountPrice": { "$multiply": ["$price", 0.9] }
+    }
+  }
+]</pre>
+          </div>
+
+          <!-- $unwind -->
+          <div class="card cheatsheet-card">
+            <div class="cheatsheet-header">
+              <span class="operator-tag">$unwind</span>
+              <h4>Flatten Array Fields</h4>
+            </div>
+            <p>Deconstructs an array field from the input documents to output a document for each element.</p>
+            <pre class="code-preview">
+[
+  { "$unwind": "$items" }
+]</pre>
+          </div>
+
+          <!-- $lookup -->
+          <div class="card cheatsheet-card">
+            <div class="cheatsheet-header">
+              <span class="operator-tag">$lookup</span>
+              <h4>Left Outer Join</h4>
+            </div>
+            <p>Performs a left outer join to a collection in the same database to filter in documents from the "joined" collection.</p>
+            <pre class="code-preview">
+[
+  {
+    "$lookup": {
+      "from": "users",
+      "localField": "userId",
+      "foreignField": "_id",
+      "as": "userDetails"
+    }
+  }
+]</pre>
+          </div>
+
+          <!-- $addFields -->
+          <div class="card cheatsheet-card">
+            <div class="cheatsheet-header">
+              <span class="operator-tag">$addFields</span>
+              <h4>Add New Computed Fields</h4>
+            </div>
+            <p>Adds new fields to documents while preserving all existing fields.</p>
+            <pre class="code-preview">
+[
+  {
+    "$addFields": {
+      "itemCount": { "$size": "$items" },
+      "isHighValue": { "$gt": ["$totalAmount", 500] }
+    }
+  }
+]</pre>
+          </div>
+
+          <!-- $facet -->
+          <div class="card cheatsheet-card">
+            <div class="cheatsheet-header">
+              <span class="operator-tag">$facet</span>
+              <h4>Multi-pipeline Aggregation</h4>
+            </div>
+            <p>Processes multiple aggregation pipelines within a single stage on the same set of input documents.</p>
+            <pre class="code-preview">
+[
+  {
+    "$facet": {
+      "byStatus": [{ "$group": { "_id": "$status", "count": { "$sum": 1 } } }],
+      "topOrders": [{ "$sort": { "totalAmount": -1 } }, { "$limit": 5 }]
+    }
+  }
+]</pre>
+          </div>
+
+          <!-- Accumulators -->
+          <div class="card cheatsheet-card">
+            <div class="cheatsheet-header">
+              <span class="operator-tag">Accumulators</span>
+              <h4>Group Operators</h4>
+            </div>
+            <ul class="cheat-list">
+              <li><code>$sum</code>: Sums numeric values or counts occurrences (<code>{ $sum: 1 }</code>).</li>
+              <li><code>$avg</code>: Calculates the arithmetic average.</li>
+              <li><code>$push</code>: Appends values into an output array.</li>
+              <li><code>$addToSet</code>: Appends unique values into a set array.</li>
+              <li><code>$min</code> / <code>$max</code>: Returns minimum or maximum value.</li>
+              <li><code>$first</code> / <code>$last</code>: Returns first or last value in group.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
